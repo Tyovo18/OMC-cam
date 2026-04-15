@@ -1,98 +1,129 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
-
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import Card from '../../components/Card';
+import { useTheme } from '../../context/ThemeContext';
 
 export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+  const { colors, toggleTheme } = useTheme();
+  const router = useRouter(); 
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+  const features = [
+    { id: 1, title: 'React Native', icon: 'logo-react', description: 'Développement mobile natif' },
+    { id: 2, title: 'Expo', icon: 'phone-portrait', description: 'Déploiement facile' },
+    { id: 3, title: 'Bun', icon: 'flash', description: 'Performances optimisées' },
+    { id: 4, title: 'TypeScript', icon: 'code-slash', description: 'Code typé sécurisé' },
+  ];
+
+  return (
+    <ScrollView style={[styles.container, { backgroundColor: colors.background }]}>
+      <View style={styles.header}>
+        <Text style={[styles.title, { color: colors.text }]}>
+          Bienvenue sur mon App 🚀
+        </Text>
+        <TouchableOpacity onPress={toggleTheme} style={styles.themeButton}>
+          <Ionicons 
+            name={colors.background === '#ffffff' ? 'moon' : 'sunny'} 
+            size={24} 
+            color={colors.text} 
+          />
+        </TouchableOpacity>
+      </View>
+
+      {/* Nouveau bouton pour accéder à la caméra */}
+      <View style={styles.cameraButtonContainer}>
+        <TouchableOpacity 
+          style={[styles.cameraButton, { backgroundColor: colors.primary }]} 
+          onPress={() => router.push('/camera')}
+        >
+          <Ionicons name="camera" size={24} color="#fff" />
+          <Text style={styles.cameraButtonText}>Ouvrir la caméra</Text>
+        </TouchableOpacity>
+      </View>
+
+      <View style={styles.featuresContainer}>
+        {features.map((feature) => (
+          <Card key={feature.id} feature={feature} />
+        ))}
+      </View>
+
+      <View style={styles.statsContainer}>
+        <View style={[styles.statCard, { backgroundColor: colors.card }]}>
+          <Ionicons name="people" size={32} color={colors.primary} />
+          <Text style={[styles.statNumber, { color: colors.text }]}>1.2k+</Text>
+          <Text style={[styles.statLabel, { color: colors.text }]}>Utilisateurs</Text>
+        </View>
+        <View style={[styles.statCard, { backgroundColor: colors.card }]}>
+          <Ionicons name="star" size={32} color={colors.primary} />
+          <Text style={[styles.statNumber, { color: colors.text }]}>4.8</Text>
+          <Text style={[styles.statLabel, { color: colors.text }]}>Note moyenne</Text>
+        </View>
+      </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
+  container: {
+    flex: 1,
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: 20,
+  },
+  title: {
+    fontSize: 24,
+    fontWeight: 'bold',
+  },
+  themeButton: {
+    padding: 8,
+  },
+  cameraButtonContainer: {
+    paddingHorizontal: 20,
+    marginBottom: 10,
+  },
+  cameraButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    justifyContent: 'center',
+    padding: 15,
+    borderRadius: 12,
+    gap: 10,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  cameraButtonText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: 'bold',
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  featuresContainer: {
+    padding: 20,
+  },
+  statsContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    padding: 20,
+  },
+  statCard: {
+    flex: 1,
+    alignItems: 'center',
+    padding: 20,
+    margin: 8,
+    borderRadius: 12,
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+  },
+  statNumber: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    marginTop: 8,
+  },
+  statLabel: {
+    fontSize: 14,
+    marginTop: 4,
   },
 });
